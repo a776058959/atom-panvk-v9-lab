@@ -39,7 +39,8 @@ jobs:
             noysz/patches-upstream/0001-base-upstream-rebase-52a7497a.patch \
             > noysz-0001-lf.patch
           cd mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb
-          git apply ../noysz-0001-lf.patch
+          patch -p1 < ../noysz-0001-lf.patch
+          grep -q "'panfrost-kmds'" meson.options
 
       - name: Configure Noysz reference without kbase
         run: |
