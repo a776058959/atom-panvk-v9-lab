@@ -167,7 +167,10 @@ static VkResult submit_and_wait(VkDevice dev, VkQueue queue,
     si.pCommandBuffers = &cmd;
     fprintf(stderr, "[smoke] %s: vkQueueSubmit...\n", stage);
     fflush(stderr);
-    VkResult r = vkQueueSubmit(queue, 1, &si, fence);
+    VkResult r = vkResetFences(dev, 1, &fence);
+    if (r != VK_SUCCESS)
+        return r;
+    r = vkQueueSubmit(queue, 1, &si, fence);
     if (r != VK_SUCCESS)
         return r;
     fprintf(stderr, "[smoke] %s: submitted, waiting fence up to 10s...\n", stage);
