@@ -41,6 +41,9 @@ jobs:
           cd mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb
           patch -p1 < ../noysz-0001-lf.patch
           grep -q "'panfrost-kmds'" meson.options
+          curl -L --fail --retry 3 \
+            https://raw.githubusercontent.com/funnymdzz/mesa/feeadb5f55f4ba14a5c5ddc84ba20177e419cffb/src/panfrost/vulkan/jm/panvk_vX_gpu_queue.c \
+            -o src/panfrost/vulkan/jm/panvk_vX_gpu_queue.c
 
       - name: Configure Noysz reference without kbase
         run: |
