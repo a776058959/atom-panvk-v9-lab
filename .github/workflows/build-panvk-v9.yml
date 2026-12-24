@@ -1,0 +1,78 @@
+name: build-panvk-v9
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+
+      - name: Install Mesa build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex file git pkg-config \
+            meson ninja-build python3-mako python3-pyyaml python3-packaging \
+            glslang-tools libdrm-dev libelf-dev libexpat1-dev libvulkan-dev \
+            libzstd-dev zlib1g-dev libffi-dev libudev-dev libxml2-dev \
+            llvm-dev libclang-dev clang
+
+      - name: Fetch pinned Mesa 26.3.3
+        run: |
+          set -euxo pipefail
+          curl -L --fail --retry 3 \
+            -o mesa-26.3.3.tar.gz \
+            https://gitlab.freedesktop.org/mesa/mesa/-/archive/mesa-26.3.3/mesa-mesa-26.3.3.tar.gz
+          echo "d3d4e83299296891fdbbe52481c69948a44d0b6d6b150abaa5fb9998968449b6  mesa-26.3.3.tar.gz" | sha256sum -c -
+          tar -xzf mesa-26.3.3.tar.gz
+          cd mesa-mesa-26.3.3
+          git apply ../0001-enable-experimental-v9-build.patch
+
+      - name: Configure Mesa for v9 analysis
+        run: |
+          meson setup build mesa-mesa-26.3.3 \
+            --wrap-mode=nodownload \
+            -Dbuildtype=debugoptimized \
+            -Db_ndebug=true \
+            -Dvulkan-drivers=panfrost \
+            -Dgallium-drivers= \
+            -Dplatforms= \
+            -Dbuild-tests=false \
+            -Dglx=disabled \
+            -Dgles2=disabled \
+            -Dopengl=false \
+            -Degl=disabled \
+            -Dgbm=disabled \
+            -Dvideo-codecs= \
+            -Dtools=disabled
+
+      - name: Build private PanVK library
+        run: |
+          set -o pipefail
+          ninja -C build -j2 src/panfrost/vulkan/libvulkan_panfrost.so 2>&1 | tee build-v9.log
+
+      - name: Inspect built library
+        if: success()
+        run: |
+          ls -lh build/src/panfrost/vulkan/libvulkan_panfrost.so
+          sha256sum build/src/panfrost/vulkan/libvulkan_panfrost.so
+          file build/src/panfrost/vulkan/libvulkan_panfrost.so
+
+      - name: Upload build attempt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panvk-v9-build-attempt
+          if-no-files-found: ignore
+          path: |
+            build-v9.log
+            build/meson-logs
+            build/src/panfrost/vulkan/libvulkan_panfrost.so
+            build/src/panfrost/vulkan/*.json
