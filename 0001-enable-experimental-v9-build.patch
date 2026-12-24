@@ -58,3 +58,27 @@
     case 11:
     case 14:
        if (!os_get_option("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER")) {
+--- a/src/panfrost/vulkan/panvk_cmd_draw.h
++++ b/src/panfrost/vulkan/panvk_cmd_draw.h
+@@ -231,7 +231,7 @@
+    uint64_t vpd;
+ #endif
+ 
+-#if PAN_ARCH >= 10
++#if PAN_ARCH >= 9
+    uint64_t tsd;
+ #endif
+ 
+--- a/src/panfrost/vulkan/panvk_vX_cmd_frame_shaders.c
++++ b/src/panfrost/vulkan/panvk_vX_cmd_frame_shaders.c
+@@ -761,8 +761,10 @@
+       cfg.shader.fau_count = sizeof(struct panvk_fb_sysvals) / FAU_WORD_SIZE;
+       cfg.shader.fau = faus.gpu;
+ #endif
++#if PAN_ARCH >= 10
+       cfg.flags_2.write_mask = rt_written;
+       cfg.flags_2.read_mask = rt_read;
++#endif
+ #if PAN_ARCH >= 11
+       cfg.flags_2.no_shader_depth_read =
+          !(locations_read & BITFIELD_BIT(FRAG_RESULT_DEPTH));
