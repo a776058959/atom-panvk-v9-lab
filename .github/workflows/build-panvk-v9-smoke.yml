@@ -18,15 +18,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential libvulkan-dev glslang-tools shaderc
+            build-essential libvulkan-dev glslang-tools
 
       - name: Compile shaders
         run: |
           set -euxo pipefail
           mkdir -p out
-          glslc tests/shaders/vk_v9_smoke.comp -o out/vk_v9_smoke_compute.spv
-          glslc tests/shaders/vk_v9_smoke.vert -o out/vk_v9_smoke_vertex.spv
-          glslc tests/shaders/vk_v9_smoke.frag -o out/vk_v9_smoke_fragment.spv
+          glslangValidator --target-env vulkan1.1 -V -S comp \
+            -o out/vk_v9_smoke_compute.spv tests/shaders/vk_v9_smoke.comp
+          glslangValidator --target-env vulkan1.1 -V -S vert \
+            -o out/vk_v9_smoke_vertex.spv tests/shaders/vk_v9_smoke.vert
+          glslangValidator --target-env vulkan1.1 -V -S frag \
+            -o out/vk_v9_smoke_fragment.spv tests/shaders/vk_v9_smoke.frag
 
       - name: Build smoke test
         run: |
