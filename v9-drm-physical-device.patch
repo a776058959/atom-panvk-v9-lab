@@ -1,0 +1,10 @@
+--- a/src/panfrost/vulkan/panvk_physical_device.c
++++ b/src/panfrost/vulkan/panvk_physical_device.c
+@@ -1168,6 +1168,7 @@
+    switch (arch) {
+    case 6:
+    case 7:
++   case 9:
+    case 11:
+    case 14:
+       if (!os_get_option("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER")) {

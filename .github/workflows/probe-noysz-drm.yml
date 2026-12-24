@@ -45,6 +45,11 @@ jobs:
             https://raw.githubusercontent.com/funnymdzz/mesa/feeadb5f55f4ba14a5c5ddc84ba20177e419cffb/src/panfrost/vulkan/jm/panvk_vX_gpu_queue.c \
             -o src/panfrost/vulkan/jm/panvk_vX_gpu_queue.c
 
+      - name: Enable v9 DRM physical device gate
+        run: |
+          cd mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb
+          patch -p1 < ../v9-drm-physical-device.patch
+
       - name: Configure Noysz reference without kbase
         run: |
           meson setup build mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb \
