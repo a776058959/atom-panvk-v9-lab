@@ -50,6 +50,11 @@ jobs:
           cd mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb
           patch -p1 < ../v9-drm-physical-device.patch
 
+      - name: Restore NO_MMAP on v9 tiler heap
+        run: |
+          cd mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb
+          patch -p1 < ../v9-drm-tiler-no-mmap.patch
+
       - name: Configure Noysz reference without kbase
         run: |
           meson setup build mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb \
