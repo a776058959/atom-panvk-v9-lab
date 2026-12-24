@@ -19,7 +19,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bison flex file git pkg-config \
-            meson ninja-build python3-mako python3-pyyaml python3-packaging \
+            meson ninja-build python3-mako python3-yaml python3-packaging \
             glslang-tools libdrm-dev libelf-dev libexpat1-dev libvulkan-dev \
             libzstd-dev zlib1g-dev libffi-dev libudev-dev libxml2-dev \
             llvm-dev libclang-dev clang
