@@ -58,7 +58,7 @@ jobs:
       - name: Build private PanVK library
         run: |
           set -o pipefail
-          ninja -C build -j2 src/panfrost/vulkan/libvulkan_panfrost.so 2>&1 | tee build-v9.log
+          ninja -C build -j2 -k 0 src/panfrost/vulkan/libvulkan_panfrost.so 2>&1 | tee build-v9.log
 
       - name: Inspect built library
         if: success()
