@@ -53,8 +53,7 @@ jobs:
             -Dopengl=false \
             -Degl=disabled \
             -Dgbm=disabled \
-            -Dvideo-codecs= \
-            -Dtools=disabled
+            -Dvideo-codecs=
 
       - name: Build private PanVK library
         run: |
