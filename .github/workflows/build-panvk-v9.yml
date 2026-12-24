@@ -20,9 +20,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential bison flex file git pkg-config \
             meson ninja-build python3-mako python3-yaml python3-packaging \
+            python3-pip python3-venv \
             glslang-tools libdrm-dev libelf-dev libexpat1-dev libvulkan-dev \
             libzstd-dev zlib1g-dev libffi-dev libudev-dev libxml2-dev \
             llvm-dev libclang-dev clang
+          python3 -m pip install --break-system-packages --user 'meson==1.12.0'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Fetch pinned Mesa 26.3.3
         run: |
