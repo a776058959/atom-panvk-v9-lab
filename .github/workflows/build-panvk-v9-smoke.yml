@@ -1,0 +1,44 @@
+name: build-panvk-v9-smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential libvulkan-dev glslang-tools shaderc
+
+      - name: Compile shaders
+        run: |
+          set -euxo pipefail
+          mkdir -p out
+          glslc tests/shaders/vk_v9_smoke.comp -o out/vk_v9_smoke_compute.spv
+          glslc tests/shaders/vk_v9_smoke.vert -o out/vk_v9_smoke_vertex.spv
+          glslc tests/shaders/vk_v9_smoke.frag -o out/vk_v9_smoke_fragment.spv
+
+      - name: Build smoke test
+        run: |
+          set -euxo pipefail
+          gcc -O2 -Wall -Wextra -Wno-missing-field-initializers \
+            -o out/vk_v9_smoke tests/vk_v9_smoke.c -lvulkan
+          file out/vk_v9_smoke
+          ldd out/vk_v9_smoke
+
+      - name: Upload smoke test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: panvk-v9-smoke
+          if-no-files-found: error
+          path: out/
