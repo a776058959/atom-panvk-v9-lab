@@ -1,0 +1,75 @@
+name: probe-noysz-drm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+
+      - name: Install Mesa build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex file git pkg-config \
+            meson ninja-build python3-mako python3-yaml python3-packaging \
+            python3-pip python3-venv glslang-tools libdrm-dev libelf-dev \
+            libexpat1-dev libvulkan-dev libzstd-dev zlib1g-dev libffi-dev \
+            libudev-dev libxml2-dev llvm-dev libclang-dev clang \
+            llvm-spirv-18 libllvmspirvlib-18-dev
+          python3 -m pip install --break-system-packages --user 'meson==1.12.0'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch reference source and normalize patch
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 https://github.com/Noysz/panvk-g99-jm.git noysz
+          curl -L --fail --retry 3 \
+            -o reference.tar.gz \
+            https://github.com/funnymdzz/mesa/archive/feeadb5f55f4ba14a5c5ddc84ba20177e419cffb.tar.gz
+          tar -xzf reference.tar.gz
+          sed 's/\r$//' \
+            noysz/patches-upstream/0001-base-upstream-rebase-52a7497a.patch \
+            > noysz-0001-lf.patch
+          cd mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb
+          git apply ../noysz-0001-lf.patch
+
+      - name: Configure Noysz reference without kbase
+        run: |
+          meson setup build mesa-feeadb5f55f4ba14a5c5ddc84ba20177e419cffb \
+            --wrap-mode=nodownload \
+            -Dbuildtype=debugoptimized \
+            -Db_ndebug=true \
+            -Dvulkan-drivers=panfrost \
+            -Dgallium-drivers= \
+            -Dplatforms= \
+            -Dbuild-tests=false \
+            -Dglx=disabled \
+            -Dgles2=disabled \
+            -Dopengl=false \
+            -Degl=disabled \
+            -Dgbm=disabled \
+            -Dvideo-codecs= \
+            -Dpanfrost-kmds=panfrost,panthor
+
+      - name: Probe compile without kbase
+        run: |
+          set -o pipefail
+          ninja -C build -j2 -k 0 src/panfrost/vulkan/libvulkan_panfrost.so 2>&1 | tee probe-noysz-drm.log
+
+      - name: Upload probe log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-noysz-drm
+          if-no-files-found: ignore
+          path: |
+            probe-noysz-drm.log
+            build/src/panfrost/vulkan/libvulkan_panfrost.so
